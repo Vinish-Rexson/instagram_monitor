@@ -1,0 +1,307 @@
+# instagram_monitor release notes
+
+# Changes in 3.2 (10 Apr 2026)
+
+**Features and Improvements**:
+
+- **NEW:** Added Docker support with a slim runtime image (closes [#13](https://github.com/misiektoja/instagram_monitor/issues/13) and [#75](https://github.com/misiektoja/instagram_monitor/issues/75))
+- **NEW:** Implemented separate error counters for BeHuman simulation and the main monitoring loop
+- **IMPROVE:** Added configurable failure threshold and improved alerting for Instagram human mode issues (closes [#63](https://github.com/misiektoja/instagram_monitor/issues/63))
+- **IMPROVE:** Improved progress bar stability and output handling with thread-safe suppression and safer width bounds (thanks [@tomballgithub](https://github.com/tomballgithub), from [#69](https://github.com/misiektoja/instagram_monitor/pull/69))
+- **IMPROVE:** Improved progress bar ETA and rate calculations for early updates (thanks [@tomballgithub](https://github.com/tomballgithub), from [#69](https://github.com/misiektoja/instagram_monitor/pull/69))
+- **IMPROVE:** Suppressed noisy TLS-on-HTTP Werkzeug parse logs in console output (fixes [#67](https://github.com/misiektoja/instagram_monitor/issues/67))
+- **IMPROVE:** Added GitHub Actions workflow for publishing packages to PyPI and auto-building/attaching zip and tar.gz assets to published releases
+
+**Bug fixes**:
+
+- **BUGFIX:** Used nominal interval for human-mode probability on restricted schedules (fixes [#64](https://github.com/misiektoja/instagram_monitor/issues/64))
+- **BUGFIX:** Triggered error notifications exactly at the configured failure threshold (fixes [#71](https://github.com/misiektoja/instagram_monitor/issues/71))
+- **BUGFIX:** Made single-target recheck state consistent and returned accurate recheck-all status (fixes [#68](https://github.com/misiektoja/instagram_monitor/issues/68))
+- **BUGFIX:** Avoided joining current or main thread in target stop path (fixes [#73](https://github.com/misiektoja/instagram_monitor/issues/73))
+- **BUGFIX:** Normalized non-ASCII characters to avoid output issues (fixes [#76](https://github.com/misiektoja/instagram_monitor/issues/76))
+- **BUGFIX:** Ensured request monkey-patch is applied when progress bar setup is initialized (fixes [#77](https://github.com/misiektoja/instagram_monitor/issues/77))
+- **BUGFIX:** Made requests monkey-patch setup thread-safe for progress bar jitter and serialized HTTP paths
+- **BUGFIX:** Restored anonymous profile lookup on Instaloader 4.15.1 via `web_profile_info` fallback
+
+# Changes in 3.1 (07 Feb 2026)
+
+**Features and Improvements**:
+
+- **NEW:** Implemented custom **webhook configuration support** allowing custom templates and headers, defaults to Discord compatibility (thanks [@tomballgithub](https://github.com/tomballgithub));
+- **IMPROVE:** Enhanced **request jitter** with **exponential backoff** and improved **429 error handling**
+- **IMPROVE:** Improved **webhook robustness** with retries and custom User-Agent
+- **IMPROVE:** Updated **human mode display** to include verbosity option
+- **IMPROVE:** Updated **webhook URL validation** to accept both HTTP and HTTPS schemes
+
+**Bug fixes**:
+
+- **BUGFIX:** Corrected **timestamp issue** in debug mode (fixes [#62](https://github.com/misiektoja/instagram_monitor/issues/62))
+- **BUGFIX:** Prevented **deadlock** in `close_pbar` by making STDOUT_LOCK re-entrant (fixes [#60](https://github.com/misiektoja/instagram_monitor/issues/60))
+- **BUGFIX:** Ensured **verbose flags** display messages independently of debug mode (fixes [#59](https://github.com/misiektoja/instagram_monitor/issues/59))
+- **BUGFIX:** Handled **empty caption edges** in mobile API to prevent index error in anonymous mode
+- **BUGFIX:** Added **input validation bounds**, safe thread cleanup and reels_count null checks
+
+# Changes in 3.0 (23 Jan 2026)
+
+Welcome to version **3.0** — our biggest and most ambitious release to date! This update introduces a completely redesigned experience with a powerful new **Dual Dashboard system** (Web and Terminal), **Webhook / Discord notifications**, native **Color support**, custom **Output directory** feature and advanced **Follower Churn detection**.
+
+A huge thank you to our amazing contributors [@Sha-Dox](https://github.com/Sha-Dox), [@tomballgithub](https://github.com/tomballgithub), [@YouveGotMeowxy](https://github.com/YouveGotMeowxy) and [@jl-nr](https://github.com/jl-nr) for their invaluable code, ideas and testing that made this release possible.
+
+![Web dashboard screenshot](https://raw.githubusercontent.com/misiektoja/instagram_monitor/refs/heads/main/assets/instagram_monitor_web_dashboard.png)
+
+**Features and Improvements**:
+
+- **NEW:** Added a comprehensive **dashboard system** accessible in terminal and web, including a Rich-powered **Terminal Dashboard** and a Flask-powered **Web Dashboard** with real-time stats, activity feeds and interactive controls; check the [Terminal Dashboard](https://github.com/misiektoja/instagram_monitor#terminal-dashboard-mode) and [Web Dashboard](https://github.com/misiektoja/instagram_monitor#web-dashboard-mode) for more info
+- **NEW:** Added **webhook notifications** system compatible with **Discord** and other webhook services for all monitored events with support for sending local image files; check the [Webhook Notifications](https://github.com/misiektoja/instagram_monitor#webhook-notifications) for more info
+- **NEW:** Implemented native **color output** support for terminal, enhancing user experience with customizable **color themes** (see `COLORED_OUTPUT` and `COLOR_THEME` config options). You can still use the old **grc** method if you prefer to only color the logs
+- **NEW:** Added **follower churn detection** (`--followers-churn` flag or `FOLLOWERS_CHURN_DETECTION` config option) - forces the tool to download and compare the full list of followers/followings even if the total count hasn't changed, allowing the detection of user handle changes or simultaneous additions and removals; check the [Follower Churn Detection](https://github.com/misiektoja/instagram_monitor#follower-churn-detection) for more info
+- **NEW:** Added **custom output directory** feature to organize all files into target-specific subdirectories (**images**, **videos**, **logs**, **json**, **csvs**) which significantly improves organization for multi-target monitoring; check the [Output Directory](https://github.com/misiektoja/instagram_monitor#output-directory) for more info (closes [#35](https://github.com/misiektoja/instagram_monitor/issues/35))
+- **NEW:** Added **skip follow changes** option (`--skip-follow-changes` flag or `SKIP_FOLLOW_CHANGES` config option) - allows to completely silence and disable follow-related tracking (console prints, activity logs, email/webhook notifications and CSV saving) while still maintaining live statistics in the dashboards; note that enabling this automatically disables **follower churn detection** as detailed tracking is suppressed; check the [Skipping Follow Changes](https://github.com/misiektoja/instagram_monitor#skipping-follow-changes) for more info
+- **NEW:** Implemented **debug mode** (`--debug` flag or `DEBUG_MODE` config option) - provides full technical logging including every API request and internal state changes
+- **NEW:** Introduced **verbose mode** (`--verbose` flag or `VERBOSE_MODE` config option) - provides a middle-ground logging level that shows timing details, next check schedule and loop completion messages without the exhaustive detail of Debug Mode
+- **NEW:** Added support for **12-hour time format** (`TIME_FORMAT_12H` config option) across the entire tool including dashboards, console output, activity logs and email notifications
+- **NEW:** Implemented **HTML formatting** for **email notifications** for better readability
+- **NEW:** Added **dashboard view modes** - toggle between **'User'** and **'Config'** modes across both dashboards with a single keypress ('m') or button click; includes synchronized state throughout the tool
+- **NEW:** Implemented **per-target logging** - in multi-target mode, each user gets their own log file; common messages (like the summary screen) are automatically broadcasted to all active logs
+- **IMPROVE:** Enhanced **CSV path resolution** - CSV files are now automatically placed in a `csvs/` subdirectory when `OUTPUT_DIR` and relative path is used. In **multi-target mode**, the tool always enforces **per-user files** (even with absolute paths) to ensure data isolation
+- **IMPROVE:** Enhanced `CHECK_POSTS_IN_HOURS_RANGE` logic to support **disabling hour ranges** and updated status message (to disable any range, set both `MIN` and `MAX`to 0);
+
+... and many other improvements (check the list of commits for the release if you are interested)
+
+**Bug fixes**:
+
+- **BUGFIX:** Fixed recent post detection logic in anonymous mode (fixes [#34](https://github.com/misiektoja/instagram_monitor/issues/34))
+- **BUGFIX:** Expanded tabs to spaces in log files for consistent alignment
+
+# Changes in 2.0.4 (04 Jan 2026)
+
+**Features and Improvements**:
+
+- **IMPROVE:** standardized **visual appearance** of **progress bar** to unify its width in both terminal and log files
+
+**Bug fixes**:
+
+- **BUGFIX:** Fixed **progress bar display issues** - Ensured `close_pbar()` is called before any print statements in the `try` block to prevent interleaved output and duplicate progress bars (thanks [@tomballgithub](https://github.com/tomballgithub))
+
+# Changes in 2.0.3 (03 Jan 2026)
+
+**Features and Improvements**:
+
+- **NEW:** **Multi-user monitoring in a single process** - Monitor multiple Instagram users simultaneously without spawning separate processes. Simply pass multiple usernames as arguments or use the `--targets` flag with comma-separated values
+- **NEW:** **Automatic request staggering** - When monitoring multiple users, requests are automatically spread across the **check interval** to avoid triggering **Instagram's anti-bot mechanisms**. Configurable via `MULTI_TARGET_STAGGER` or `--targets-stagger` flag
+- **NEW:** **Progress bar for downloading followers/followings** - When fetching lists of followers or followings, a real-time progress bar is displayed showing download progress, statistics (names per request, total requests, elapsed time, estimated remaining time) and completion status. Progress updates are shown in the terminal only (to avoid log file clutter), with the final state written to the log file for reference (thanks [@tomballgithub](https://github.com/tomballgithub))
+- **NEW:** **Per-user CSV files in multi-target mode** - When monitoring multiple users, each user gets their own **CSV file** (e.g., `instagram_data_user1.csv`, `instagram_data_user2.csv`) using the configured CSV filename as a prefix. **Single-user mode** continues to use the exact filename specified
+- **NEW:** **Improved log file naming** - **Multi-target log files** now use **sorted usernames** joined with underscores (e.g., `instagram_monitor_user1_user2_user3.log`), preventing **filename collisions** when monitoring different user sets
+- **NEW:** **Per-thread output buffer** - Enhanced **redirect detection** to use **thread-specific output buffers**, ensuring accurate **session error detection** in **multi-target mode**
+- **IMPROVE:** **Enhanced session error notifications** - **Session error emails** now include both the **session account** (logged-in user or anonymous) and the **target user** that triggered the error, providing better context for debugging
+- **NEW:** Added `MULTI_TARGET_STAGGER`, `MULTI_TARGET_STAGGER_JITTER`, and `MULTI_TARGET_SERIALIZE_HTTP` configuration options for fine-tuning **multi-target behavior**
+- **NEW:** Added `TARGET_USERNAMES` configuration option to specify multiple targets in **config file** (**CLI arguments** take precedence)
+- **IMPROVE:** **Thread-safe logging** with lock protection to prevent **interleaved output** when multiple targets write simultaneously
+- **IMPROVE:** **File save messages** now include the **username** (e.g., *"Story video saved for {user} to '{filename}'"*) for better clarity when monitoring **multiple users**
+- **IMPROVE:** Enhanced **error messages** for **Instagram challenge/shadow ban detection** - when Instagram requires a challenge/re-login or temporarily shadow bans the IP, error messages now provide clear, informative explanations instead of cryptic **KeyError 'data'** messages
+- **IMPROVE:** **Follower/following count comparison** - Enhanced display of reported vs actual follower/following counts with improved accuracy by refreshing profile data after fetching lists to ensure current reported counts are compared with actual fetched counts (thanks [@tomballgithub](https://github.com/tomballgithub))
+- **IMPROVE:** **Enhanced initialization progress messages** - During script initialization, progress messages now show what's happening during profile loading, including loading profile from username, fetching reels count (when applicable), checking for stories (when applicable) and loading own profile (when logged in). This provides better visibility into the initialization process and helps with debugging account ban issues (thanks [@tomballgithub](https://github.com/tomballgithub))
+- **IMPROVE:** **Standardized formatting** in print statements
+
+**Bug fixes**:
+
+- **BUGFIX:** Fixed **redirect detection buffer** that was using broken shared/local variable logic, now properly uses **per-thread output tracking**
+- **BUGFIX:** Fixed **follower/following count comparison logic** - Removed inefficient helper functions that were fetching full lists just to get counts, simplified comparison function with proper type hints and fixed order of operations to ensure accurate reported vs actual count comparisons
+
+**Dependencies**:
+
+- **NEW:** Added **tqdm** dependency for **progress bar** functionality
+
+# Changes in 1.9.1 (18 Dec 2025)
+
+**Features and Improvements**:
+
+- **IMPROVE:** Enhanced `CHECK_POSTS_IN_HOURS_RANGE` logic: hour ranges now gate **fetching updates** (not just posts/reels), covering additional monitored activity (thanks [@tomballgithub](https://github.com/tomballgithub))
+- **NEW:** Added `HOURS_VERBOSE` for debugging hour-based update gating (prints whether updates are **fetched** or **skipped**) (thanks [@tomballgithub](https://github.com/tomballgithub))
+- **IMPROVE:** Refactored **hour-range calculations**: de-duplicate overlapping ranges, ignore invalid hours and prevent crashes on misconfiguration
+- **IMPROVE:** Improved **Be Human** action probability when **hour-range mode** is enabled (scales to the configured **active-hour window**) (thanks [@tomballgithub](https://github.com/tomballgithub))
+- **IMPROVE:** Added **messaging for sleep time** if HOURS_VERBOSE is enabled to give insight into when next check will be (thanks [@tomballgithub](https://github.com/tomballgithub))
+- **IMPROVE:** **Liveness check** logic is now recomputed after config/env/CLI overrides are applied and after check-interval changes via **signals**
+- **IMPROVE:** Improved **Firefox session import** handling (safer **SQLite connection** usage; clarified error message; consistent session path handling)
+- **IMPROVE:** Enhanced **sleep message output** and refined **hour range checks for updates**
+
+**Bug fixes**:
+
+- **BUGFIX:** Fixed missing current-hour (`cur_h`) assignment that could break hour-range gating
+- **BUGFIX:** Restored Python 3.9 compatibility in type hints (replaced `datetime | None` with `Optional[datetime]`)
+
+# Changes in 1.8.1 (30 Nov 2025)
+
+**Features and Improvements**:
+
+- **IMPROVE:** Improved error handling for **check intervals**
+
+**Bug fixes**:
+
+- **BUGFIX:** Corrected bug in `compare_images()` function (thanks [@jl-nr](https://github.com/jl-nr))
+
+# Changes in 1.8 (18 Jun 2025)
+
+**Features and Improvements**:
+
+- **NEW:** Added **mobile-web JSON fallback** to restore **post details fetching** in **mode 1 (no session)**; reel details still require **mode 2 (session login)**
+- **IMPROVE:** Added missing exception handling in several areas and included display of exception types for better debugging
+
+**Bug fixes**:
+
+- **BUGFIX:** Guarded has_public_story behind login check due to recent Instagram API anonymous session changes
+
+# Changes in 1.7 (13 Jun 2025)
+
+**Features and Improvements**:
+
+- **NEW:** Introduced new experimental **Be Human** mode that makes the tool behave more like a real user to reduce bot detection by performing random feed / profile / hashtag / followee actions. It is disabled by default, check the [Human Mode](https://github.com/misiektoja/instagram_monitor#use-the-human-mode) for more info.
+- **NEW:** Added new **Jitter** mode which allows to force every HTTP call made by Instaloader to go through a built-in jitter/back-off layer to look more human. It is disabled by default, check the [Jitter Mode](https://github.com/misiektoja/instagram_monitor#use-the-jitter-mode) for more info.
+- **NEW:** Added config options and flags to set desktop and mobile Instagram user agent strings. Check [User Agent](https://github.com/misiektoja/instagram_monitor#user-agent) for more info.
+- **NEW:** Ensured all Instagram requests now include the appropriate user agent, if not specified - they are randomly generated per session
+
+**Bug fixes**:
+
+- **BUGFIX:** Fixed config file generation to work reliably on Windows systems
+
+# Changes in 1.6.2 (22 May 2025)
+
+**Bug fixes**:
+
+- **BUGFIX:** Extended try block to suppress full stack trace
+- **BUGFIX:** Corrected VERSION assignment syntax in source code
+
+# Changes in 1.6 (21 May 2025)
+
+**Features and Improvements**:
+
+- **NEW:** The tool can now be installed via pip: `pip install instagram_monitor`
+- **NEW:** Added support for external config files, environment-based secrets and dotenv integration with auto-discovery
+- **NEW:** Added full support for Instagram reels (not just video posts) and optimized post/reel fetching to reduce API calls
+- **NEW:** Added `--import-firefox-session` to load session from Firefox cookies with detection of all profiles (replaces old script)
+- **IMPROVE:** Improved detail extraction for posts and reels (via mobile API)
+- **NEW:** Added notification for follow-request acceptance and for removed posts/reels
+- **NEW:** Display access scope and session user info, including reels count
+- **IMPROVE:** Enhanced session-login logic to auto‐load or create Instaloader sessions
+- **IMPROVE:** Display whether the user can access all content of the monitored account
+- **IMPROVE:** Enhanced startup summary to show loaded config, dotenv and empty profile pic template file paths
+- **IMPROVE:** Auto detect and display availability of `imgcat` binary for profile picture preview
+- **IMPROVE:** Simplified and renamed command-line arguments for improved usability
+- **NEW:** Implemented SIGHUP handler for dynamic reload of secrets from dotenv files
+- **NEW:** Added configuration option to control clearing the terminal screen at startup
+- **IMPROVE:** Changed connectivity check to use Instagram API endpoint for better reliability
+- **IMPROVE:** Added check for missing pip dependencies with install guidance
+- **IMPROVE:** Allow disabling liveness check by setting interval to 0 (default changed to 12h)
+- **IMPROVE:** Improved handling of log file creation
+- **IMPROVE:** Refactored CSV file initialization and processing
+- **NEW:** Added support for `~` path expansion across all file paths
+- **IMPROVE:** Added validation for configured time zones
+- **IMPROVE:** Refactored code structure to support packaging for PyPI
+- **IMPROVE:** Enforced configuration option precedence: code defaults < config file < env vars < CLI flags
+- **IMPROVE:** Made empty profile picture template path configurable
+- **IMPROVE:** Only show profile picture template status if the file exists
+- **IMPROVE:** Renamed Caption to Description in logs and email bodies
+- **IMPROVE:** Email notifications now auto-disable if SMTP config is invalid
+- **IMPROVE:** Minimum required Python version increased to 3.9
+- **IMPROVE:** Removed short option for `--send-test-email` to avoid ambiguity
+
+**Bug fixes**:
+
+- **BUGFIX:** Fixed data key error, however due to Instagram changes, post/reel details can no longer be fetched in mode 1 (no session), though count differences are still reported
+- **BUGFIX:** Fixed post location fetching after Instagram broke legacy endpoints
+- **BUGFIX:** Corrected public vs. private story checks and iteration ([#9](https://github.com/misiektoja/instagram_monitor/issues/9))
+- **BUGFIX:** Fixed rare issue with reporting changed profile pic even though timestamp is the same
+- **BUGFIX:** Fixed issue where manually defined `LOCAL_TIMEZONE` wasn't applied correctly
+- **BUGFIX:** Fixed imgcat command under Windows (use `echo. &` instead of `echo ;`)
+
+# Changes in 1.5 (03 Nov 2024)
+
+**Features and Improvements**:
+
+- **NEW:** Possibility to skip getting posts details (new **-w** / **--skip_getting_posts_details** parameter)
+- **IMPROVE:** Print message changed when empty followers list is returned
+- **IMPROVE:** Added message about fetching user's latest post/reel (as it might take a while)
+
+**Bug fixes**:
+
+- **BUGFIX:** Fixed bug with saving removed followers/followings to CSV file when empty list is returned and count is > 0
+- **BUGFIX:** Fixed wrong CSV entry timestamp in case posts number decreases
+
+# Changes in 1.4 (02 Aug 2024)
+
+**Features and Improvements**:
+
+- **NEW:** Detection when user changes profile visibility from public to private and vice-versa; the code already supported both private and public profiles, however it did not inform the user when the profile visibility has changed; now the tool will notify about it in the console and also via email notifications (**-s**) and CSV file records (**-b**)
+- **IMPROVE:** Added info about used mode of the tool in the main screen, so it is easier to correlate it with the description in the README
+
+**Bug fixes**:
+
+- **BUGFIX:** Indentation fixes in the code
+
+# Changes in 1.3 (14 Jun 2024)
+
+**Features and Improvements**:
+
+- **NEW:** Added new parameter (**-z|*8 / **--send_test_email_notification**) which allows to send test email notification to verify SMTP settings defined in the script
+- **IMPROVE:** Checking if correct version of Python (>=3.8) is installed
+- **IMPROVE:** Possibility to define email sending timeout (default set to 15 secs)
+
+**Bug fixes**:
+
+- **BUGFIX:** Fixed "SyntaxError: f-string: unmatched (" issue in older Python versions
+- **BUGFIX:** Fixed "SyntaxError: f-string expression part cannot include a backslash" issue in older Python versions
+
+# Changes in 1.2 (07 Jun 2024)
+
+**Features and Improvements**:
+
+- **IMPROVE:** pyright complained the code is too complex to analyze, so it has been simplified little bit (so it does not complain anymore)
+- **IMPROVE:** Changed email notifications string in SIGUSR1 signal handler
+
+**Bug fixes**:
+
+- **BUGFIX:** Fixed nasty bug terminating the script in case of issues while processing story items (yes, copy & paste bug ;-))
+
+# Changes in 1.1 (03 Jun 2024)
+
+**Features and Improvements**:
+
+- **NEW:** Support for **detecting multiple stories** (if session login is used)
+- **NEW:** **Fully anonymous download of user's story images & videos** (thumbnail image will be also attached in email notifications and displayed in the terminal if imgcat is installed); yes, user won't know you watched their stories 😉
+- **NEW:** **Download of user's post images & videos** (thumbnail image will be also attached in email notifications and displayed in the terminal if imgcat is installed)
+- **NEW:** **Detection of changed profile pictures**; since Instagram user's profile picture URL seems to change from time to time, the tool detects changed profile picture by doing binary comparison of saved jpg files; initially it saves the profile pic to *instagram_{user}_profile_pic.jpg* file after the tool is started; then during every check the new picture is fetched and the tool does binary comparison if it has changed or not; in case of changes the old profile picture is moved to *instagram_{user}_profile_pic_old.jpg* file and the new one is saved to *instagram_{user}_profile_pic.jpg* and also to file named *instagram_{user}_profile_pic_YYmmdd_HHMM.jpg* (so we can have history of all profile pictures); in order to control the feature there is a new **DETECT_CHANGED_PROFILE_PIC** variable set to True by default; the feature can be disabled by setting it to *False* or by enabling **-k** / **--do_not_detect_changed_profile_pic** parameter
+- **NEW:** **Detection of empty profile pictures**; Instagram does not signal the fact of empty user's profile image in their API, that's why we can detect it by using empty profile image template (which seems to be the same on binary level for all users); to use this feature put [instagram_profile_pic_empty.jpg](instagram_profile_pic_empty.jpg) file in the dir from which you run the script; this way the tool will be able to detect when user does not have profile image set; it is not mandatory, but highly recommended as otherwise the tool will treat empty profile pic as regular one, so for example user's removal of profile picture will be detected as changed profile picture
+- **NEW:** **Attaching changed profile pics and stories/posts images directly in email notifications** (when **-s** parameter is used)
+- **NEW:** Feature allowing to **display the profile picture and stories/posts images right in your terminal** (if you have *imgcat* installed); put path to your *imgcat* binary in **IMGCAT_PATH** variable (or leave it empty to disable this functionality)
+- **IMPROVE:** Improvements for running the code in **Python under Windows**
+- **NEW:** **Automatic detection of local timezone** if you set LOCAL_TIMEZONE variable to 'Auto' (it is default now); requires tzlocal pip module
+- **NEW:** Support for honoring last-modified timestamp for saved profile pics (it turned out it reflects timestamp when the picture has been actually added by the user)
+- **IMPROVE:** Information about time zone and posts checking hours is displayed in the start screen now
+- **NEW:** Fetching of post's location and comments + likes list is back (however needs to be enabled via -t parameter as it highly increases the risk that Instagram will mark the account as an automated tool)
+- **NEW:** Added new parameter **-r** / **--skip_getting_story_details** to skip getting detailed info about stories and its images/videos, even if session login is used; you will still get generic information about new stories in such case
+- **NEW:** Added new parameter **-t** / **--get_more_post_details** to get more detailed info about new posts like its location and comments + likes list, only possible if session login is used; if not enabled you will still get generic information about new posts; it is disabled by default as for some unknown reasons it highly increases the risk of the account being flagged as an automated tool
+- **NEW:** Added new parameter **-k** / **--do_not_detect_changed_profile_pic** which allows to disable detection of changed user's profile picture
+- **IMPROVE:** Email sending function send_email() has been rewritten to detect invalid SMTP settings + possibility to attach images
+- **IMPROVE:** Strings converted to f-strings for better code visibility
+- **IMPROVE:** Rewritten get_date_from_ts(), get_short_date_from_ts(), get_hour_min_from_ts() and get_range_of_dates_from_tss() functions to automatically detect it time object is timestamp (int/float) or datetime
+- **IMPROVE:** Better checking for wrong command line arguments
+- **IMPROVE:** Help screen reorganization
+- **IMPROVE:** pep8 style convention corrections
+
+**Bug fixes**:
+
+- **BUGFIX:** Improved exception handling while processing JSON files
+- **BUGFIX:** Escaping of potentially dangerous variables in HTML email templates
+- **BUGFIX:** Fix for saving empty followers/followings list to JSON file when the tool is started and Instagram API returns empty list
+
+# Changes in 1.0 (25 Apr 2024)
+
+**Features and Improvements**:
+
+- **NEW:** Support for Instagram users having no posts yet
+- **NEW:** Support for handling private profiles
+- **IMPROVE:** Improvements in monitoring Instagram user activity without session
+
+**Bug fixes**:
+
+- **BUGFIX:** Disabled fetching location, list of likes and comments for posts due to errors after recent Instagram changes (HTTP Error 400)
